@@ -28,7 +28,7 @@ Runs two ways:
 ## Install
 
 ```
-git clone <repository-url>
+git clone https://github.com/arthurdeftones/archivum
 cd arquivo-app
 npm install
 ```
