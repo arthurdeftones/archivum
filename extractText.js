@@ -24,7 +24,7 @@ async function extractText(filePath, originalName) {
 
     return '';
   } catch (err) {
-    console.error('Erro ao extrair texto de', originalName, err.message);
+    console.error('Failed to extract text from', originalName, err.message);
     return '';
   }
 }

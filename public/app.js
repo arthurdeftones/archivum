@@ -25,7 +25,9 @@ function escapeAttr(s) {
 function formatDate(iso) {
   const [y, m, d] = (iso || '').split('-');
   if (!y || !m || !d) return iso || '';
-  return `${d}/${m}/${y}`;
+  const date = new Date(Number(y), Number(m) - 1, Number(d));
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleDateString(langLocale());
 }
 function stoneFallback(title) {
   let hash = 0;
@@ -84,7 +86,7 @@ function populateGenreFilter() {
   const current = sel.value;
   const genres = new Set();
   allItems.forEach(i => { if (i.genre) genres.add(i.genre); });
-  sel.innerHTML = '<option value="any">todos</option>' +
+  sel.innerHTML = `<option value="any">${escapeHtml(t('lib.all'))}</option>` +
     [...genres].sort().map(g => `<option value="${escapeAttr(g)}">${escapeHtml(g)}</option>`).join('');
   if ([...genres].includes(current)) sel.value = current;
 }
@@ -116,7 +118,7 @@ function render() {
 
   list = [...list];
   if (sortBy === 'rating') list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-  else if (sortBy === 'title') list.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
+  else if (sortBy === 'title') list.sort((a, b) => a.title.localeCompare(b.title, langLocale()));
   else if (sortBy === 'reviewed_asc' || sortBy === 'reviewed_desc') {
     list.sort((a, b) => {
       if (!a.reviewed_at && !b.reviewed_at) return 0;
@@ -128,7 +130,7 @@ function render() {
     });
   }
 
-  document.getElementById('countsLine').textContent = `${list.length} de ${base.length} registro${base.length === 1 ? '' : 's'}`;
+  document.getElementById('countsLine').textContent = t('lib.count', { n: base.length, shown: list.length, total: base.length });
   document.getElementById('emptyState').classList.toggle('hidden', base.length !== 0);
 
   if (currentSection === 'resenhas') {
@@ -172,7 +174,7 @@ function renderScrollEntry(it) {
           <div class="medallion m1">I</div><div class="medallion m2">II</div><div class="medallion m3">III</div><div class="medallion m4">IV</div><div class="medallion m5">V</div>
         </div>
       </div>
-      <p class="scroll-entry-excerpt">${escapeHtml(snippet) || 'arquivo anexado, sem texto extraído automaticamente.'}</p>
+      <p class="scroll-entry-excerpt">${escapeHtml(snippet) || t('lib.fileAttached')}</p>
     </div>`;
 }
 
@@ -185,13 +187,17 @@ document.getElementById('reviewsGrid').addEventListener('click', (e) => {
   if (el) openItemView(Number(el.dataset.id));
 });
 
+function hallTitleFor(name) {
+  return name === 'resenhas' ? t('nav.reviews') : t('nav.library');
+}
+
 function showSection(name) {
   withTransition(() => {
     document.querySelectorAll('.stack-link[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
 
     if (name === 'acervo' || name === 'resenhas') {
       currentSection = name;
-      document.getElementById('hallTitle').textContent = name === 'acervo' ? 'Acervo' : 'Resenhas';
+      document.getElementById('hallTitle').textContent = hallTitleFor(name);
       setView('view-library');
       render();
     } else if (name === 'assistir') {
@@ -241,7 +247,7 @@ function openItemView(id) {
   withTransition(() => {
     if (currentSection !== 'acervo' && currentSection !== 'resenhas') {
       currentSection = 'acervo';
-      document.getElementById('hallTitle').textContent = 'Acervo';
+      document.getElementById('hallTitle').textContent = hallTitleFor('acervo');
       document.querySelectorAll('.stack-link[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === 'acervo'));
     }
     const banner = bannerStyleFor(it);
@@ -251,8 +257,8 @@ function openItemView(id) {
     bannerEl.style.display = (banner.noCover && !it.cover_path) ? 'none' : 'block';
 
     document.getElementById('itemTitle').textContent = it.title;
-    const metaParts = [it.year, it.genre, it.director ? 'dir. ' + it.director : null].filter(Boolean);
-    document.getElementById('itemMeta').textContent = metaParts.join(' — ') + (it.reviewed_at ? ` · resenha de ${formatDate(it.reviewed_at)}` : '');
+    const metaParts = [it.year, it.genre, it.director ? t('item.dir', { name: it.director }) : null].filter(Boolean);
+    document.getElementById('itemMeta').textContent = metaParts.join(' — ') + (it.reviewed_at ? ` · ${t('item.reviewOf', { date: formatDate(it.reviewed_at) })}` : '');
 
     itemRatingWidget.set(it.rating || 0);
 
@@ -261,7 +267,7 @@ function openItemView(id) {
     if (it.note_format === 'html' && note) {
       body.innerHTML = it.note_text;
     } else {
-      body.textContent = note || 'sem resenha ainda.';
+      body.textContent = note || t('item.noReview');
     }
 
     document.getElementById('itemDisplay').classList.remove('hidden');
@@ -277,7 +283,7 @@ document.getElementById('backToLibrary').addEventListener('click', () => {
 
 document.getElementById('itemDeleteBtn').addEventListener('click', async () => {
   if (!currentItemId) return;
-  if (!confirm('Apagar este registro do acervo?')) return;
+  if (!confirm(t('item.confirmDelete'))) return;
   await fetch('/api/items/' + currentItemId, { method: 'DELETE' });
   withTransition(() => setView('view-library'));
   await loadItems();
@@ -331,16 +337,16 @@ function daysUntil(iso) {
 }
 function countdownFor(iso) {
   const n = daysUntil(iso);
-  if (n === null) return { cls: 'none', text: 'sem data' };
-  if (n < 0) return { cls: 'urgent', text: `atrasado ${-n} dia${n === -1 ? '' : 's'}` };
-  if (n === 0) return { cls: 'urgent', text: 'hoje' };
-  if (n === 1) return { cls: 'soon', text: 'amanhã' };
-  return { cls: n <= 7 ? 'soon' : 'far', text: `em ${n} dias` };
+  if (n === null) return { cls: 'none', text: t('wish.noDate') };
+  if (n < 0) return { cls: 'urgent', text: t('wish.late', { n: -n }) };
+  if (n === 0) return { cls: 'urgent', text: t('wish.today') };
+  if (n === 1) return { cls: 'soon', text: t('wish.tomorrow') };
+  return { cls: n <= 7 ? 'soon' : 'far', text: t('wish.inDays', { n }) };
 }
 async function wishlistApi(path = '', options) {
   const r = await fetch('/api/wishlist' + path, options);
   if (!r.ok) {
-    let message = `Erro ${r.status}`;
+    let message = `Error ${r.status}`;
     try { message = (await r.json()).error || message; } catch (_) {}
     throw new Error(message);
   }
@@ -357,12 +363,12 @@ function renderWishlist() {
       <div class="tablet-info">
         <div class="tablet-title" title="${escapeAttr(it.title)}">${escapeHtml(it.title)}</div>
         <div class="tablet-meta"><span class="tablet-year">${escapeHtml(String(it.year || ''))}</span><span class="countdown-badge ${countdown.cls}">${escapeHtml(countdown.text)}</span></div>
-        <label class="wishlist-date-edit" title="Alterar data planejada"><input type="date" aria-label="Data planejada" data-wishlist-date value="${escapeAttr(it.planned_date || '')}"></label>
-        <div class="wishlist-actions"><button type="button" data-wishlist-action="watched">assistido</button><button type="button" class="danger" data-wishlist-action="remove">remover</button></div>
+        <label class="wishlist-date-edit" title="${escapeAttr(t('wish.dateTitle'))}"><input type="date" aria-label="${escapeAttr(t('wish.dateTitle'))}" data-wishlist-date value="${escapeAttr(it.planned_date || '')}"></label>
+        <div class="wishlist-actions"><button type="button" data-wishlist-action="watched">${escapeHtml(t('wish.watched'))}</button><button type="button" class="danger" data-wishlist-action="remove">${escapeHtml(t('wish.remove'))}</button></div>
       </div></div>`;
   }).join('');
   const empty = document.getElementById('wishlistEmpty');
-  empty.textContent = 'a lista de espera está vazia.';
+  empty.textContent = t('wish.empty');
   empty.classList.toggle('hidden', allWishlist.length !== 0);
   const badge = document.getElementById('wishlistBadge');
   badge.textContent = String(allWishlist.length);
@@ -376,8 +382,8 @@ function renderWishlistReminder() {
   const visible = due.length > 0 && dismissedReminder !== key;
   banner.classList.toggle('hidden', !visible);
   if (!visible) return;
-  const text = due.length === 1 ? `${due[0].title} está na sua lista para hoje ou já passou da data.` : `${due.length} filmes estão previstos para hoje ou com data atrasada.`;
-  banner.innerHTML = `<span>${escapeHtml(text)} <button type="button" data-reminder-open>ver lista</button></span><button type="button" class="reminder-banner-close" aria-label="Fechar lembrete">×</button>`;
+  const text = due.length === 1 ? t('wish.reminderOne', { title: due[0].title }) : t('wish.reminderMany', { n: due.length });
+  banner.innerHTML = `<span>${escapeHtml(text)} <button type="button" data-reminder-open>${escapeHtml(t('wish.viewList'))}</button></span><button type="button" class="reminder-banner-close" aria-label="${escapeAttr(t('wish.closeReminder'))}">×</button>`;
   banner.querySelector('[data-reminder-open]').onclick = () => showSection('assistir');
   banner.querySelector('.reminder-banner-close').onclick = () => { dismissedReminder = key; banner.classList.add('hidden'); };
 }
@@ -386,15 +392,15 @@ async function refreshWishlist() {
   try {
     const list = await wishlistApi();
     if (request !== wishlistRequest) return;
-    if (!Array.isArray(list)) throw new Error('Resposta inválida da lista');
+    if (!Array.isArray(list)) throw new Error(t('wish.invalid'));
     allWishlist = list;
     renderWishlist();
   } catch (err) {
     if (request !== wishlistRequest) return;
-    console.error('Falha ao carregar lista para assistir:', err);
+    console.error('Failed to load watchlist:', err);
     if (currentSection === 'assistir') {
       const empty = document.getElementById('wishlistEmpty');
-      empty.textContent = 'Não foi possível carregar a lista. Abra Para assistir para tentar novamente.';
+      empty.textContent = t('wish.loadError');
       empty.classList.remove('hidden');
     }
   }
@@ -407,7 +413,7 @@ wishlistGrid.addEventListener('change', async e => {
   input.disabled = true;
   try {
     await wishlistApi('/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ planned_date: input.value || null }) });
-  } catch (err) { alert('Não foi possível alterar a data: ' + err.message); }
+  } catch (err) { alert(t('wish.errDate') + err.message); }
   finally { input.disabled = false; await refreshWishlist(); }
 });
 wishlistGrid.addEventListener('click', async e => {
@@ -416,7 +422,7 @@ wishlistGrid.addEventListener('click', async e => {
   const card = button.closest('[data-wishlist-id]');
   const id = card.dataset.wishlistId;
   const watched = button.dataset.wishlistAction === 'watched';
-  if (!watched && !confirm('Remover este filme da lista para assistir?')) return;
+  if (!watched && !confirm(t('wish.confirmRemove'))) return;
   card.querySelectorAll('button, input').forEach(el => el.disabled = true);
   try {
     if (watched) {
@@ -428,7 +434,7 @@ wishlistGrid.addEventListener('click', async e => {
       await wishlistApi('/' + id, { method: 'DELETE' });
       await refreshWishlist();
     }
-  } catch (err) { alert('Não foi possível concluir a ação: ' + err.message); }
+  } catch (err) { alert(t('wish.errAction') + err.message); }
   finally { card.querySelectorAll('button, input').forEach(el => el.disabled = false); }
 });
 async function saveToWishlist(fd, button) {
@@ -438,7 +444,7 @@ async function saveToWishlist(fd, button) {
     await wishlistApi('', { method: 'POST', body: fd });
     await refreshWishlist();
     showSection('assistir');
-  } catch (err) { alert('Não foi possível guardar o filme: ' + err.message); }
+  } catch (err) { alert(t('wish.errSave') + err.message); }
   finally { button.disabled = false; }
 }
 
@@ -499,8 +505,8 @@ function setDestination(dest) {
   type.disabled = watching;
   const bannerField = document.getElementById('manualBanner').closest('.field-row');
   bannerField.classList.toggle('hidden', watching);
-  document.getElementById('saveTmdbItem').textContent = watching ? 'guardar para assistir depois' : 'selar filme no acervo';
-  document.getElementById('saveManualItem').textContent = watching ? 'guardar para assistir depois' : 'selar registro no acervo';
+  document.getElementById('saveTmdbItem').textContent = watching ? t('new.saveWatch') : t('new.saveTmdb');
+  document.getElementById('saveManualItem').textContent = watching ? t('new.saveWatch') : t('new.saveManual');
 }
 document.querySelectorAll('[data-dest]').forEach(btn => {
   btn.addEventListener('click', () => setDestination(btn.dataset.dest));
@@ -534,16 +540,18 @@ document.getElementById('tmdbSearchInput').addEventListener('input', (e) => {
 
 async function searchTmdb(q) {
   const box = document.getElementById('tmdbResultsList');
-  box.innerHTML = '<div class="mono" style="padding:6px;">buscando…</div>';
+  box.innerHTML = `<div class="mono" style="padding:6px;">${escapeHtml(t('new.searching'))}</div>`;
   try {
-    const r = await fetch('/api/tmdb/search?q=' + encodeURIComponent(q));
+    const r = await fetch('/api/tmdb/search?q=' + encodeURIComponent(q) + '&lang=' + encodeURIComponent(langTmdb()));
     const data = await r.json();
     if (data.error) {
-      box.innerHTML = `<div class="mono" style="padding:6px;">${escapeHtml(data.error)} — configure o .env do servidor.</div>`;
+      const known = { tmdb_not_configured: 'tmdb.notConfigured', tmdb_failed: 'tmdb.failed' };
+      const message = known[data.code] ? t(known[data.code]) : data.error;
+      box.innerHTML = `<div class="mono" style="padding:6px;">${escapeHtml(message)}</div>`;
       return;
     }
     if (!data.length) {
-      box.innerHTML = '<div class="mono" style="padding:6px;">nenhum resultado.</div>';
+      box.innerHTML = `<div class="mono" style="padding:6px;">${escapeHtml(t('new.noResults'))}</div>`;
       return;
     }
     box.innerHTML = data.map(m => `
@@ -555,12 +563,12 @@ async function searchTmdb(q) {
       el.onclick = () => pickTmdbMovie(Number(el.dataset.id));
     });
   } catch (err) {
-    box.innerHTML = '<div class="mono" style="padding:6px;">falha na busca.</div>';
+    box.innerHTML = `<div class="mono" style="padding:6px;">${escapeHtml(t('new.searchFailed'))}</div>`;
   }
 }
 
 async function pickTmdbMovie(id) {
-  const r = await fetch('/api/tmdb/movie/' + id);
+  const r = await fetch('/api/tmdb/movie/' + id + '?lang=' + encodeURIComponent(langTmdb()));
   const m = await r.json();
   pickedTmdb = m;
   document.getElementById('tmdbPickedPreview').innerHTML = `
@@ -568,7 +576,7 @@ async function pickTmdbMovie(id) {
     <div>
       <div style="font-size:1.1rem;">${escapeHtml(m.title)}</div>
       <div class="mono">${m.year || ''} · ${escapeHtml(m.genre || '')}</div>
-      <div class="mono">dir. ${escapeHtml(m.director || '—')}</div>
+      <div class="mono">${escapeHtml(t('item.dir', { name: m.director || '—' }))}</div>
     </div>`;
   document.getElementById('tmdbPickedBlock').classList.remove('hidden');
 }
@@ -609,7 +617,7 @@ document.getElementById('saveTmdbItem').addEventListener('click', async (event) 
 
 document.getElementById('saveManualItem').addEventListener('click', async (event) => {
   const title = document.getElementById('manualTitle').value.trim();
-  if (!title) { alert('dê um título ao registro antes de selar.'); return; }
+  if (!title) { alert(t('new.needTitle')); return; }
 
   const fd = new FormData();
   fd.append('type', document.getElementById('manualType').value);
@@ -646,10 +654,27 @@ document.getElementById('saveManualItem').addEventListener('click', async (event
   if (created && created.id) openItemView(created.id);
 });
 
+const EDITOR_BUTTONS = [
+  { cmd: 'bold', label: 'ed.boldKey', title: 'ed.bold' },
+  { cmd: 'italic', label: 'ed.italicKey', title: 'ed.italic' },
+  { cmd: 'underline', label: 'ed.underlineKey', title: 'ed.underline' },
+  { cmd: 'formatBlock', value: 'H2', label: 'ed.h2Label', title: 'ed.h2' },
+  { cmd: 'formatBlock', value: 'H3', label: 'ed.h3Label', title: 'ed.h3' },
+  { cmd: 'insertUnorderedList', label: 'ed.ulLabel', title: 'ed.ul' },
+  { cmd: 'insertOrderedList', text: '1,2,3', title: 'ed.ol' },
+  { cmd: 'formatBlock', value: 'BLOCKQUOTE', label: 'ed.quoteLabel', title: 'ed.quote' },
+  { cmd: 'removeFormat', label: 'ed.clearLabel', title: 'ed.clear' }
+];
+
 function initEditorToolbars() {
   document.querySelectorAll('[data-editor-toolbar]').forEach(toolbar => {
     const scope = toolbar.dataset.editorToolbar;
     const content = document.querySelector(`[data-editor-content="${scope}"]`);
+    toolbar.innerHTML = EDITOR_BUTTONS.map(b => {
+      const valueAttr = b.value ? ` data-value="${b.value}"` : '';
+      const labelAttr = b.label ? ` data-i18n="${b.label}"` : '';
+      return `<button type="button" data-cmd="${b.cmd}"${valueAttr} data-i18n-attr="title:${b.title}"${labelAttr}>${b.text || ''}</button>`;
+    }).join('');
     toolbar.querySelectorAll('button[data-cmd]').forEach(btn => {
       btn.addEventListener('mousedown', (e) => e.preventDefault());
       btn.addEventListener('click', () => {
@@ -681,6 +706,37 @@ itemRatingWidget = setupMedallions('itemRatingWrap', 0, async (value) => {
 tmdbRatingWidget = setupMedallions('tmdbRatingWrap', 0);
 manualRatingWidget = setupMedallions('manualRatingWrap', 0);
 
+function refreshDynamicText() {
+  document.querySelectorAll('#filterRating option[data-roman]').forEach(o => {
+    o.textContent = t('lib.orMore', { r: o.dataset.roman });
+  });
+  const nav = document.querySelector('.stack-link.active[data-nav]');
+  const section = nav ? nav.dataset.nav : currentSection;
+  if (section === 'acervo' || section === 'resenhas') {
+    document.getElementById('hallTitle').textContent = hallTitleFor(section);
+  } else {
+    document.getElementById('hallTitle').textContent = hallTitleFor('acervo');
+  }
+}
+
+document.querySelectorAll('[data-lang]').forEach(btn => {
+  btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+});
+
+document.addEventListener('languagechange', () => {
+  refreshDynamicText();
+  populateGenreFilter();
+  render();
+  renderWishlist();
+  setDestination(currentDestination);
+  if (!document.getElementById('view-item').classList.contains('hidden') && currentItemId) {
+    const editing = !document.getElementById('itemEditForm').classList.contains('hidden');
+    if (!editing) openItemView(currentItemId);
+  }
+});
+
+applyI18n();
+refreshDynamicText();
 loadItems();
 setDestination('resenha');
 refreshWishlist();

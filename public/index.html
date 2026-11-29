@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,75 +14,80 @@
 
     <header class="masthead">
         <h1>Archivum</h1>
-        <p class="masthead-sub">bibliotheca pessoal de filmes &amp; resenhas</p>
+        <p class="masthead-sub" data-i18n="masthead.sub">personal library of films &amp; reviews</p>
     </header>
 
     <div class="atrium">
         <nav class="colonnade">
             <button type="button" class="stack-link active" data-nav="acervo">
-                <span class="stack-num">I</span> Acervo
+                <span class="stack-num">I</span> <span data-i18n="nav.library">Library</span>
             </button>
             <button type="button" class="stack-link" data-nav="resenhas">
-                <span class="stack-num">II</span> Resenhas
+                <span class="stack-num">II</span> <span data-i18n="nav.reviews">Reviews</span>
             </button>
             <button type="button" class="stack-link" data-nav="assistir">
-                <span class="stack-num">III</span> Para assistir
+                <span class="stack-num">III</span> <span data-i18n="nav.watchlist">Watchlist</span>
                 <span class="stack-badge hidden" id="wishlistBadge"></span>
             </button>
             <div class="colonnade-rule"></div>
             <button type="button" class="stack-link stack-cta" data-nav="novo">
-                <span class="stack-num">+</span> Novo registro
+                <span class="stack-num">+</span> <span data-i18n="nav.new">New entry</span>
             </button>
             <div class="colonnade-spacer"></div>
             <button type="button" class="stack-link stack-ghost" id="toggleModoCor">
-                <span class="stack-num">☉</span> Modo
+                <span class="stack-num">☉</span> <span data-i18n="nav.mode">Mode</span>
             </button>
+            <div class="lang-switch" role="group" data-i18n-attr="aria-label:nav.language" aria-label="Language">
+                <button type="button" data-lang="en" aria-pressed="true" class="active">EN</button>
+                <button type="button" data-lang="pt" aria-pressed="false">PT</button>
+                <button type="button" data-lang="it" aria-pressed="false">IT</button>
+            </div>
         </nav>
 
         <main class="hall">
 
             <section id="view-library" class="view">
                 <div class="hall-header">
-                    <h2 id="hallTitle">Acervo</h2>
-                    <input id="pesquisar" class="search-field" placeholder="buscar no acervo…">
+                    <h2 id="hallTitle">Library</h2>
+                    <input id="pesquisar" class="search-field" data-i18n-attr="placeholder:lib.search" placeholder="search the library…">
                 </div>
 
                 <div class="filters-row">
-                    <button type="button" class="filtros-toggle" id="filtrosToggle">Filtrar &amp; ordenar</button>
+                    <button type="button" class="filtros-toggle" id="filtrosToggle" data-i18n="lib.filter">Filter &amp; sort</button>
                     <p class="tally" id="countsLine"></p>
                 </div>
 
                 <div class="filters-panel hidden" id="filtersPanel">
-                    <label>Nota mínima
+                    <label><span data-i18n="lib.minRating">Minimum rating</span>
                         <select id="filterRating">
-                            <option value="0">qualquer</option>
-                            <option value="1">I ou mais</option>
-                            <option value="2">II ou mais</option>
-                            <option value="3">III ou mais</option>
-                            <option value="4">IV ou mais</option>
+                            <option value="0" data-i18n="lib.any">any</option>
+                            <option value="1" data-roman="I">I or more</option>
+                            <option value="2" data-roman="II">II or more</option>
+                            <option value="3" data-roman="III">III or more</option>
+                            <option value="4" data-roman="IV">IV or more</option>
                             <option value="5">V</option>
                         </select>
                     </label>
-                    <label>Resenha
+                    <label><span data-i18n="lib.review">Review</span>
                         <select id="filterLength">
-                            <option value="any">qualquer</option>
-                            <option value="none">sem resenha</option>
-                            <option value="short">breve</option>
-                            <option value="long">extensa</option>
+                            <option value="any" data-i18n="lib.any">any</option>
+                            <option value="none" data-i18n="lib.noReview">no review</option>
+                            <option value="short" data-i18n="lib.short">short</option>
+                            <option value="long" data-i18n="lib.long">long</option>
                         </select>
                     </label>
-                    <label>Gênero
+                    <label><span data-i18n="lib.genre">Genre</span>
                         <select id="filterGenre">
-                            <option value="any">todos</option>
+                            <option value="any" data-i18n="lib.all">all</option>
                         </select>
                     </label>
-                    <label>Ordenar por
+                    <label><span data-i18n="lib.sortBy">Sort by</span>
                         <select id="sortBy">
-                            <option value="recent">mais recente</option>
-                            <option value="rating">melhor avaliado</option>
-                            <option value="title">título A–Z</option>
-                            <option value="reviewed_desc">resenha mais nova</option>
-                            <option value="reviewed_asc">resenha mais antiga</option>
+                            <option value="recent" data-i18n="sort.recent">most recent</option>
+                            <option value="rating" data-i18n="sort.rating">top rated</option>
+                            <option value="title" data-i18n="sort.title">title A–Z</option>
+                            <option value="reviewed_desc" data-i18n="sort.reviewedDesc">newest review</option>
+                            <option value="reviewed_asc" data-i18n="sort.reviewedAsc">oldest review</option>
                         </select>
                     </label>
                 </div>
@@ -91,26 +96,26 @@
 
                 <div class="grid" id="filmesGrid"></div>
                 <div class="scroll-list hidden" id="reviewsGrid"></div>
-                <p class="empty hidden" id="emptyState">nada registrado aqui ainda.</p>
+                <p class="empty hidden" id="emptyState" data-i18n="lib.empty">nothing registered here yet.</p>
             </section>
 
             <section id="view-wishlist" class="view hidden">
                 <div class="hall-header">
-                    <h2>Para assistir</h2>
+                    <h2 data-i18n="nav.watchlist">Watchlist</h2>
                 </div>
-                <p class="mono" style="margin-bottom:var(--space-lg);">os títulos guardados pra ver mais tarde, com a data em que pretende assisti-los.</p>
+                <p class="mono" style="margin-bottom:var(--space-lg);" data-i18n="wish.intro">titles saved for later, with the date you plan to watch them.</p>
 
                 <div class="grid" id="wishlistGrid"></div>
-                <p class="empty hidden" id="wishlistEmpty">a lista de espera está vazia.</p>
+                <p class="empty hidden" id="wishlistEmpty" data-i18n="wish.empty">the watchlist is empty.</p>
             </section>
 
             <section id="view-item" class="view hidden">
-                <button type="button" class="back-link" id="backToLibrary">« retornar ao acervo</button>
+                <button type="button" class="back-link" id="backToLibrary" data-i18n="item.back">« back to library</button>
 
                 <div class="item-banner" id="itemBanner"></div>
 
                 <div class="item-head">
-                    <h2 id="itemTitle">título</h2>
+                    <h2 id="itemTitle">title</h2>
                     <p class="item-meta" id="itemMeta"></p>
                     <div class="medallions" id="itemRatingWrap">
                         <div class="medallion m1" data-i="1">I</div>
@@ -122,56 +127,46 @@
                 </div>
 
                 <div id="itemDisplay">
-                    <div class="inscription" id="itemBody">sem resenha ainda.</div>
+                    <div class="inscription" id="itemBody" data-i18n="item.noReview">no review yet.</div>
                     <div class="item-actions">
-                        <button type="button" id="itemEditBtn">inscrever / editar</button>
-                        <button type="button" id="itemDeleteBtn" class="danger">apagar registro</button>
+                        <button type="button" id="itemEditBtn" data-i18n="item.edit">write / edit</button>
+                        <button type="button" id="itemDeleteBtn" class="danger" data-i18n="item.delete">delete entry</button>
                     </div>
                 </div>
 
                 <div id="itemEditForm" class="hidden">
-                    <label class="date-field">data da inscrição
+                    <label class="date-field"><span data-i18n="item.date">review date</span>
                         <input type="date" id="itemEditDate">
                     </label>
 
-                    <div class="editor-toolbar" data-editor-toolbar="item">
-                        <button type="button" data-cmd="bold" title="Negrito">N</button>
-                        <button type="button" data-cmd="italic" title="Itálico">I</button>
-                        <button type="button" data-cmd="underline" title="Sublinhado">S</button>
-                        <button type="button" data-cmd="formatBlock" data-value="H2" title="Título">Título</button>
-                        <button type="button" data-cmd="formatBlock" data-value="H3" title="Subtítulo">Subtítulo</button>
-                        <button type="button" data-cmd="insertUnorderedList" title="Lista">Lista</button>
-                        <button type="button" data-cmd="insertOrderedList" title="Lista numerada">1,2,3</button>
-                        <button type="button" data-cmd="formatBlock" data-value="BLOCKQUOTE" title="Citação">Citação</button>
-                        <button type="button" data-cmd="removeFormat" title="Limpar formatação">Limpar</button>
-                    </div>
-                    <div class="editor-content" contenteditable="true" data-editor-content="item" data-placeholder="Escreva sua resenha aqui…"></div>
+                    <div class="editor-toolbar" data-editor-toolbar="item"></div>
+                    <div class="editor-content" contenteditable="true" data-editor-content="item" data-i18n-attr="data-placeholder:new.editorPlaceholder" data-placeholder="Write your review here…"></div>
 
                     <div class="item-actions">
-                        <button type="button" id="itemSaveBtn">selar registro</button>
-                        <button type="button" id="itemCancelBtn" class="ghost">cancelar</button>
+                        <button type="button" id="itemSaveBtn" data-i18n="item.save">seal entry</button>
+                        <button type="button" id="itemCancelBtn" class="ghost" data-i18n="item.cancel">cancel</button>
                     </div>
                 </div>
             </section>
 
             <section id="view-new" class="view hidden">
-                <button type="button" class="back-link" id="backFromNew">« retornar ao acervo</button>
-                <h2 class="new-title">Novo registro</h2>
+                <button type="button" class="back-link" id="backFromNew" data-i18n="item.back">« back to library</button>
+                <h2 class="new-title" data-i18n="new.title">New entry</h2>
 
                 <div class="dest-toggle">
-                    <button type="button" class="active" data-dest="resenha">resenha completa</button>
-                    <button type="button" data-dest="assistir">guardar pra assistir depois</button>
+                    <button type="button" class="active" data-dest="resenha" data-i18n="new.destReview">full review</button>
+                    <button type="button" data-dest="assistir" data-i18n="new.destWatch">save to watch later</button>
                 </div>
 
                 <div class="add-tabs">
-                    <button type="button" class="active" data-addtab="tmdb">buscar filme</button>
-                    <button type="button" data-addtab="manual">registrar manualmente</button>
+                    <button type="button" class="active" data-addtab="tmdb" data-i18n="new.tabSearch">search film</button>
+                    <button type="button" data-addtab="manual" data-i18n="new.tabManual">register manually</button>
                 </div>
 
                 <div class="add-panel" data-addpanel="tmdb">
                     <div class="field-row">
-                        <label>buscar no TMDB</label>
-                        <input type="text" id="tmdbSearchInput" placeholder="nome do filme…">
+                        <label data-i18n="new.searchLabel">search TMDB</label>
+                        <input type="text" id="tmdbSearchInput" data-i18n-attr="placeholder:new.searchPlaceholder" placeholder="film title…">
                     </div>
                     <div class="tmdb-results-list" id="tmdbResultsList"></div>
 
@@ -180,7 +175,7 @@
 
                         <div class="field-grid" data-destfield="resenha">
                             <div class="field-row">
-                                <label>avaliação</label>
+                                <label data-i18n="new.rating">rating</label>
                                 <div class="medallions small" id="tmdbRatingWrap">
                                     <div class="medallion m1" data-i="1">I</div>
                                     <div class="medallion m2" data-i="2">II</div>
@@ -190,86 +185,76 @@
                                 </div>
                             </div>
                             <div class="field-row">
-                                <label>data da resenha</label>
+                                <label data-i18n="new.reviewDate">review date</label>
                                 <input type="date" id="tmdbReviewedAt">
                             </div>
                         </div>
 
                         <div class="field-row hidden" data-destfield="assistir">
-                            <label>pretendo assistir em</label>
+                            <label data-i18n="new.planned">I plan to watch on</label>
                             <input type="date" id="tmdbPlannedDate">
                         </div>
 
                         <div data-destfield="resenha">
                             <div class="note-mode-tabs">
-                                <button type="button" class="active" data-notemode="editor" data-scope="tmdb">escrever agora</button>
-                                <button type="button" data-notemode="file" data-scope="tmdb">enviar arquivo</button>
+                                <button type="button" class="active" data-notemode="editor" data-scope="tmdb" data-i18n="new.writeNow">write now</button>
+                                <button type="button" data-notemode="file" data-scope="tmdb" data-i18n="new.uploadFile">upload file</button>
                             </div>
                             <div data-notepanel="editor" data-scope="tmdb">
-                                <div class="editor-toolbar" data-editor-toolbar="tmdb">
-                                    <button type="button" data-cmd="bold" title="Negrito">N</button>
-                                    <button type="button" data-cmd="italic" title="Itálico">I</button>
-                                    <button type="button" data-cmd="underline" title="Sublinhado">S</button>
-                                    <button type="button" data-cmd="formatBlock" data-value="H2" title="Título">Título</button>
-                                    <button type="button" data-cmd="formatBlock" data-value="H3" title="Subtítulo">Subtítulo</button>
-                                    <button type="button" data-cmd="insertUnorderedList" title="Lista">Lista</button>
-                                    <button type="button" data-cmd="insertOrderedList" title="Lista numerada">1,2,3</button>
-                                    <button type="button" data-cmd="formatBlock" data-value="BLOCKQUOTE" title="Citação">Citação</button>
-                                    <button type="button" data-cmd="removeFormat" title="Limpar formatação">Limpar</button>
-                                </div>
-                                <div class="editor-content" contenteditable="true" data-editor-content="tmdb" data-placeholder="Escreva sua resenha aqui…"></div>
+                                <div class="editor-toolbar" data-editor-toolbar="tmdb"></div>
+                                <div class="editor-content" contenteditable="true" data-editor-content="tmdb" data-i18n-attr="data-placeholder:new.editorPlaceholder" data-placeholder="Write your review here…"></div>
                             </div>
                             <div data-notepanel="file" data-scope="tmdb" class="hidden field-row">
-                                <label>arquivo (.txt, .pdf, .docx)</label>
+                                <label data-i18n="new.file">file (.txt, .pdf, .docx)</label>
                                 <input type="file" id="tmdbNoteFile" accept=".txt,.md,.pdf,.docx">
                             </div>
                         </div>
 
-                        <button type="button" class="submit-btn" id="saveTmdbItem">selar filme no acervo</button>
+                        <button type="button" class="submit-btn" id="saveTmdbItem" data-i18n="new.saveTmdb">seal film in the library</button>
                     </div>
                 </div>
 
                 <div class="add-panel hidden" data-addpanel="manual">
                     <div class="field-grid">
                         <div class="field-row">
-                            <label>tipo</label>
+                            <label data-i18n="new.type">type</label>
                             <select id="manualType">
-                                <option value="filme">filme</option>
-                                <option value="texto">texto avulso</option>
+                                <option value="filme" data-i18n="new.typeFilm">film</option>
+                                <option value="texto" data-i18n="new.typeText">standalone text</option>
                             </select>
                         </div>
                         <div class="field-row">
-                            <label>ano</label>
+                            <label data-i18n="new.year">year</label>
                             <input type="number" id="manualYear">
                         </div>
                     </div>
                     <div class="field-row">
-                        <label>título</label>
+                        <label data-i18n="new.titleField">title</label>
                         <input type="text" id="manualTitle">
                     </div>
                     <div class="field-grid">
                         <div class="field-row">
-                            <label>diretor</label>
+                            <label data-i18n="new.director">director</label>
                             <input type="text" id="manualDirector">
                         </div>
                         <div class="field-row">
-                            <label>gênero</label>
+                            <label data-i18n="new.genre">genre</label>
                             <input type="text" id="manualGenre">
                         </div>
                     </div>
                     <div class="field-grid">
                         <div class="field-row">
-                            <label>capa (imagem)</label>
+                            <label data-i18n="new.cover">cover (image)</label>
                             <input type="file" id="manualCover" accept="image/*">
                         </div>
                         <div class="field-row">
-                            <label>banner (imagem, opcional)</label>
+                            <label data-i18n="new.banner">banner (image, optional)</label>
                             <input type="file" id="manualBanner" accept="image/*">
                         </div>
                     </div>
                     <div class="field-grid" data-destfield="resenha">
                         <div class="field-row">
-                            <label>avaliação</label>
+                            <label data-i18n="new.rating">rating</label>
                             <div class="medallions small" id="manualRatingWrap">
                                 <div class="medallion m1" data-i="1">I</div>
                                 <div class="medallion m2" data-i="2">II</div>
@@ -279,48 +264,39 @@
                             </div>
                         </div>
                         <div class="field-row">
-                            <label>data da resenha</label>
+                            <label data-i18n="new.reviewDate">review date</label>
                             <input type="date" id="manualReviewedAt">
                         </div>
                     </div>
 
                     <div class="field-row hidden" data-destfield="assistir">
-                        <label>pretendo assistir em</label>
+                        <label data-i18n="new.planned">I plan to watch on</label>
                         <input type="date" id="manualPlannedDate">
                     </div>
 
                     <div data-destfield="resenha">
                     <div class="note-mode-tabs">
-                        <button type="button" class="active" data-notemode="editor" data-scope="manual">escrever agora</button>
-                        <button type="button" data-notemode="file" data-scope="manual">enviar arquivo</button>
+                        <button type="button" class="active" data-notemode="editor" data-scope="manual" data-i18n="new.writeNow">write now</button>
+                        <button type="button" data-notemode="file" data-scope="manual" data-i18n="new.uploadFile">upload file</button>
                     </div>
                     <div data-notepanel="editor" data-scope="manual">
-                        <div class="editor-toolbar" data-editor-toolbar="manual">
-                            <button type="button" data-cmd="bold" title="Negrito">N</button>
-                            <button type="button" data-cmd="italic" title="Itálico">I</button>
-                            <button type="button" data-cmd="underline" title="Sublinhado">S</button>
-                            <button type="button" data-cmd="formatBlock" data-value="H2" title="Título">Título</button>
-                            <button type="button" data-cmd="formatBlock" data-value="H3" title="Subtítulo">Subtítulo</button>
-                            <button type="button" data-cmd="insertUnorderedList" title="Lista">Lista</button>
-                            <button type="button" data-cmd="insertOrderedList" title="Lista numerada">1,2,3</button>
-                            <button type="button" data-cmd="formatBlock" data-value="BLOCKQUOTE" title="Citação">Citação</button>
-                            <button type="button" data-cmd="removeFormat" title="Limpar formatação">Limpar</button>
-                        </div>
-                        <div class="editor-content" contenteditable="true" data-editor-content="manual" data-placeholder="Escreva sua resenha aqui…"></div>
+                        <div class="editor-toolbar" data-editor-toolbar="manual"></div>
+                        <div class="editor-content" contenteditable="true" data-editor-content="manual" data-i18n-attr="data-placeholder:new.editorPlaceholder" data-placeholder="Write your review here…"></div>
                     </div>
                     <div data-notepanel="file" data-scope="manual" class="hidden field-row">
-                        <label>arquivo (.txt, .pdf, .docx)</label>
+                        <label data-i18n="new.file">file (.txt, .pdf, .docx)</label>
                         <input type="file" id="manualNoteFile" accept=".txt,.md,.pdf,.docx">
                     </div>
                     </div>
 
-                    <button type="button" class="submit-btn" id="saveManualItem">selar registro no acervo</button>
+                    <button type="button" class="submit-btn" id="saveManualItem" data-i18n="new.saveManual">seal entry in the library</button>
                 </div>
             </section>
 
         </main>
     </div>
 
+    <script src="i18n.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

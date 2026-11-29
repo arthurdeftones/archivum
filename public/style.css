@@ -217,6 +217,16 @@ body.modo-claro .vignette { background: none; }
 .stack-cta .stack-num, .stack-cta.active .stack-num { color: inherit; background: transparent; font-family: inherit; font-size: inherit; }
 .stack-cta:hover, .stack-cta.active { background: var(--paper-hover); color: var(--parchment); filter: none; }
 .stack-ghost { font-size: .85rem; }
+.lang-switch { display: flex; width: 100%; border: 1px solid var(--rule-strong); background: var(--stone-raised); }
+.lang-switch button {
+  flex: 1 1 0; min-height: 34px; padding: 6px 4px; border: 0; border-right: 1px solid var(--rule-strong);
+  border-radius: 0; background: transparent; color: var(--parchment); font: inherit; font-size: .8rem;
+  letter-spacing: .06em; cursor: pointer;
+  transition: background-color 180ms var(--ease), color 180ms var(--ease);
+}
+.lang-switch button:last-child { border-right: 0; }
+.lang-switch button:hover { background: var(--paper-hover); }
+.lang-switch button.active { background: var(--paper-active); color: var(--parchment); font-weight: 600; }
 .stack-badge { margin-left: auto; border-radius: 0; background: var(--badge-bg); color: var(--contrast-text); font-size: .72rem; font-weight: 400; line-height: 1.2; padding: 3px 6px; }
 .hall {
   min-width: 0; min-height: 0; width: 100%; height: 100%; overflow-y: auto;
@@ -420,6 +430,7 @@ input[type='file']::file-selector-button { font: inherit; cursor: pointer; borde
   .stack-link { width: auto; flex: 1 1 auto; justify-content: center; min-height: 34px; padding: 8px 10px; }
   .colonnade-rule, .colonnade-spacer { display: none; }
   .stack-ghost { flex-grow: 0; }
+  .lang-switch { width: auto; flex: 1 1 120px; }
 }
 @media (max-width: 520px) {
   :root { --page-gutter: 16px; }
@@ -433,6 +444,7 @@ input[type='file']::file-selector-button { font: inherit; cursor: pointer; borde
   .stack-num { width: auto; height: auto; font-size: inherit; border-radius: 0; }
   .stack-cta { grid-column: span 4; }
   .stack-ghost { grid-column: span 2; }
+  .lang-switch { grid-column: span 4; }
   .stack-badge { padding: 2px 4px; font-size: .65rem; margin-left: 0; }
   .hall-header { flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 10px; }
   .search-field { width: 100%; }

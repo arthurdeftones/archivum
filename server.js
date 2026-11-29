@@ -14,6 +14,12 @@ const DEFAULT_TMDB_PROXY_URL = 'https://arquivo-tmdb.tutuchess.workers.dev';
 const TMDB_IMG = 'https://image.tmdb.org/t/p/w500';
 const TMDB_BACKDROP = 'https://image.tmdb.org/t/p/w1280';
 
+const TMDB_LANGS = { en: 'en-US', 'en-US': 'en-US', pt: 'pt-BR', 'pt-BR': 'pt-BR', it: 'it-IT', 'it-IT': 'it-IT' };
+
+function tmdbLang(value) {
+  return TMDB_LANGS[value] || 'en-US';
+}
+
 const ALLOWED_TAGS = new Set([
   'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's',
   'h2', 'h3', 'ul', 'ol', 'li', 'blockquote', 'div', 'span'
@@ -69,9 +75,9 @@ function startServer(opts = {}) {
   app.get('/api/tmdb/search', async (req, res) => {
     const q = req.query.q;
     if (!q) return res.json([]);
-    if (!tmdbEnabled) return res.status(400).json({ error: 'TMDB não configurado (TMDB_API_KEY ou TMDB_PROXY_URL no .env)' });
+    if (!tmdbEnabled) return res.status(400).json({ error: 'TMDB is not configured (set TMDB_API_KEY or TMDB_PROXY_URL in .env)', code: 'tmdb_not_configured' });
     try {
-      const url = `${tmdbBase}/search/movie?${tmdbAuth}language=pt-BR&query=${encodeURIComponent(q)}`;
+      const url = `${tmdbBase}/search/movie?${tmdbAuth}language=${tmdbLang(req.query.lang)}&query=${encodeURIComponent(q)}`;
       const r = await fetch(url);
       const data = await r.json();
       const results = (data.results || []).slice(0, 12).map(m => ({
@@ -85,14 +91,14 @@ function startServer(opts = {}) {
       res.json(results);
     } catch (err) {
       console.error(err);
-      res.status(500).json({ error: 'Falha ao buscar no TMDB' });
+      res.status(500).json({ error: 'Failed to search TMDB', code: 'tmdb_failed' });
     }
   });
 
   app.get('/api/tmdb/movie/:id', async (req, res) => {
-    if (!tmdbEnabled) return res.status(400).json({ error: 'TMDB não configurado' });
+    if (!tmdbEnabled) return res.status(400).json({ error: 'TMDB is not configured', code: 'tmdb_not_configured' });
     try {
-      const url = `${tmdbBase}/movie/${encodeURIComponent(req.params.id)}?${tmdbAuth}language=pt-BR&append_to_response=credits`;
+      const url = `${tmdbBase}/movie/${encodeURIComponent(req.params.id)}?${tmdbAuth}language=${tmdbLang(req.query.lang)}&append_to_response=credits`;
       const r = await fetch(url);
       const m = await r.json();
       const director = (m.credits?.crew || []).find(c => c.job === 'Director');
@@ -107,7 +113,7 @@ function startServer(opts = {}) {
       });
     } catch (err) {
       console.error(err);
-      res.status(500).json({ error: 'Falha ao buscar detalhes no TMDB' });
+      res.status(500).json({ error: 'Failed to fetch TMDB details', code: 'tmdb_failed' });
     }
   });
 
@@ -117,7 +123,7 @@ function startServer(opts = {}) {
 
   app.get('/api/items/:id', (req, res) => {
     const row = db.prepare('SELECT * FROM items WHERE id = ?').get(req.params.id);
-    if (!row) return res.status(404).json({ error: 'Item não encontrado' });
+    if (!row) return res.status(404).json({ error: 'Item not found' });
     res.json(row);
   });
 
@@ -190,7 +196,7 @@ function startServer(opts = {}) {
       res.status(201).json(db.prepare('SELECT * FROM items WHERE id = ?').get(info.lastInsertRowid));
     } catch (err) {
       console.error(err);
-      res.status(500).json({ error: 'Falha ao criar item' });
+      res.status(500).json({ error: 'Failed to create item' });
     }
   });
 
@@ -200,7 +206,7 @@ function startServer(opts = {}) {
     { name: 'note', maxCount: 1 }
   ]), async (req, res) => {
     const existing = db.prepare('SELECT * FROM items WHERE id = ?').get(req.params.id);
-    if (!existing) return res.status(404).json({ error: 'Item não encontrado' });
+    if (!existing) return res.status(404).json({ error: 'Item not found' });
 
     const body = req.body;
     let coverPath = existing.cover_path;
@@ -303,13 +309,13 @@ function startServer(opts = {}) {
       res.status(201).json(db.prepare('SELECT * FROM wishlist WHERE id = ?').get(info.lastInsertRowid));
     } catch (err) {
       console.error(err);
-      res.status(500).json({ error: 'Falha ao guardar na lista' });
+      res.status(500).json({ error: 'Failed to save to the watchlist' });
     }
   });
 
   app.put('/api/wishlist/:id', (req, res) => {
     const existing = db.prepare('SELECT * FROM wishlist WHERE id = ?').get(req.params.id);
-    if (!existing) return res.status(404).json({ error: 'Item não encontrado' });
+    if (!existing) return res.status(404).json({ error: 'Item not found' });
     const body = req.body;
     db.prepare(`
       UPDATE wishlist SET title=@title, year=@year, director=@director, genre=@genre, planned_date=@planned_date
@@ -332,7 +338,7 @@ function startServer(opts = {}) {
 
   app.post('/api/wishlist/:id/watched', (req, res) => {
     const w = db.prepare('SELECT * FROM wishlist WHERE id = ?').get(req.params.id);
-    if (!w) return res.status(404).json({ error: 'Item não encontrado' });
+    if (!w) return res.status(404).json({ error: 'Item not found' });
 
     const stmt = db.prepare(`
       INSERT INTO items (type, title, year, director, genre, rating, cover_path, cover_source, tmdb_id)
@@ -352,9 +358,9 @@ function startServer(opts = {}) {
     const server = app.listen(port, host, () => {
       const actualPort = server.address().port;
       const url = `http://localhost:${actualPort}`;
-      console.log(`Archivum rodando em ${url}`);
+      console.log(`Archivum running at ${url}`);
       if (!tmdbEnabled) {
-        console.log('Aviso: nem TMDB_PROXY_URL nem TMDB_API_KEY configurados — a busca automática de filmes não vai funcionar. Veja o README.');
+        console.log('Warning: neither TMDB_PROXY_URL nor TMDB_API_KEY is set, so automatic movie search will not work. See the README.');
       }
       resolve({ server, port: actualPort, url });
     });
@@ -370,7 +376,7 @@ async function downloadImage(url, titleHint, coversDir) {
     fs.writeFileSync(path.join(coversDir, safeName), buffer);
     return safeName;
   } catch (err) {
-    console.error('Falha ao baixar capa do TMDB', err.message);
+    console.error('Failed to download TMDB image', err.message);
     return null;
   }
 }

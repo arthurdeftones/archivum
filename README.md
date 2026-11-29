@@ -8,7 +8,7 @@ Runs two ways:
 - **Web mode:** starts a local server, open it in your browser.
 - **Desktop mode (Electron):** a standalone app with its own window.
 
-> The interface is in Portuguese (pt-BR).
+> The interface is available in English (default), Portuguese and Italian. Switch language with the EN / PT / IT buttons under the Mode button. Your choice is remembered.
 
 ## Features
 
@@ -19,6 +19,7 @@ Runs two ways:
 - **Watchlist:** save movies you plan to watch, with a planned date. Move them to your library once watched.
 - **Filters:** minimum rating, review length, genre and sorting.
 - **Color mode:** switches the app palette while keeping it readable.
+- **Languages:** English (default), Português and Italiano.
 - **Private:** the server listens only on `127.0.0.1`. Your database, covers and reviews never leave your machine.
 
 ## Requirements
@@ -28,8 +29,8 @@ Runs two ways:
 ## Install
 
 ```
-git clone https://github.com/arthurdeftones/archivum
-cd archivum
+git clone <repository-url>
+cd arquivo-app
 npm install
 ```
 
@@ -93,7 +94,7 @@ Creates a `.exe`, `.dmg` or `.AppImage` in `dist/`. The app icon is read from `b
 - `db.js`: SQLite setup
 - `extractText.js`: text extraction from `.txt`, `.pdf` and `.docx`
 - `main.js`: Electron main process
-- `public/`: the single-page app (`index.html`, `style.css`, `app.js`, font)
+- `public/`: the single-page app (`index.html`, `style.css`, `app.js`, `i18n.js` translations, font)
 - `worker/`: TMDB proxy (Cloudflare Worker)
 - `.env.example`: configuration template
 
