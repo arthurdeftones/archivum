@@ -1,0 +1,23 @@
+node_modules/
+dist/
+out/
+
+# dados locais
+data/*
+!data/.gitkeep
+uploads/covers/*
+uploads/notes/*
+!uploads/covers/.gitkeep
+!uploads/notes/.gitkeep
+
+# segredos
+.env
+.env.*
+!.env.example
+
+# lixo de sistema/editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

@@ -1,0 +1,71 @@
+{
+  "name": "archivum",
+  "version": "1.0.0",
+  "description": "Biblioteca pessoal local de filmes e resenhas (Node/Express + SQLite, Electron opcional)",
+  "main": "main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "electron": "electron-rebuild -f -w better-sqlite3 && electron .",
+    "rebuild:electron": "electron-rebuild -f -w better-sqlite3",
+    "rebuild:node": "npm rebuild better-sqlite3",
+    "dist": "electron-rebuild -f -w better-sqlite3 && electron-builder"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mammoth": "^1.8.0",
+    "multer": "^2.0.0",
+    "node-fetch": "^2.7.0",
+    "pdf-parse": "^1.1.1"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^3.6.0",
+    "electron": "^32.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.archivum.app",
+    "productName": "Archivum",
+    "files": [
+      "main.js",
+      "server.js",
+      "db.js",
+      "extractText.js",
+      "public/**/*",
+      "node_modules/**/*",
+      "!node_modules/.cache",
+      "build/icon.png"
+    ],
+    "mac": {
+      "target": "dmg"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage"
+    },
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "icon": "build/icon.png"
+  },
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "filmes",
+    "reviews",
+    "sqlite",
+    "express",
+    "electron"
+  ]
+}
