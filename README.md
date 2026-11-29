@@ -29,7 +29,7 @@ Runs two ways:
 
 ```
 git clone https://github.com/arthurdeftones/archivum
-cd arquivo-app
+cd archivum
 npm install
 ```
 

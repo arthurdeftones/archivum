@@ -10,7 +10,7 @@ const { extractText } = require('./extractText');
 
 const TMDB_BASE = 'https://api.themoviedb.org/3';
 // After deploying the Worker (see worker/README.md), paste its URL here so users need no key of their own.
-const DEFAULT_TMDB_PROXY_URL = '';
+const DEFAULT_TMDB_PROXY_URL = 'arquivo-tmdb.tutuchess.workers.dev';
 const TMDB_IMG = 'https://image.tmdb.org/t/p/w500';
 const TMDB_BACKDROP = 'https://image.tmdb.org/t/p/w1280';
 
