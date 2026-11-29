@@ -2,6 +2,15 @@
   "name": "archivum",
   "version": "1.0.0",
   "description": "Biblioteca pessoal local de filmes e resenhas (Node/Express + SQLite, Electron opcional)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arthurdeftones/archivum.git"
+  },
+  "bugs": {
+    "url": "https://github.com/arthurdeftones/archivum/issues"
+  },
+  "homepage": "https://github.com/arthurdeftones/archivum#readme",
+  "author": "arthurdeftones",
   "main": "main.js",
   "type": "commonjs",
   "scripts": {
@@ -62,10 +71,15 @@
     "node": ">=18"
   },
   "keywords": [
-    "filmes",
+    "movies",
     "reviews",
-    "sqlite",
+    "movie-tracker",
+    "watchlist",
+    "tmdb",
+    "nodejs",
     "express",
-    "electron"
+    "sqlite",
+    "electron",
+    "cloudflare-workers"
   ]
 }

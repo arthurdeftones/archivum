@@ -10,6 +10,8 @@ Runs two ways:
 
 > The interface is available in English (default), Portuguese and Italian. Switch language with the EN / PT / IT buttons under the Mode button. Your choice is remembered.
 
+![Archivum screenshot](docs/screenshot.png)
+
 ## Features
 
 - **Movies:** poster grid with year and rating (colored dots from red to dark green). Add a movie by searching TMDB (poster, banner, year, director, genre filled in for you) or manually with your own cover.
@@ -29,8 +31,8 @@ Runs two ways:
 ## Install
 
 ```
-git clone <repository-url>
-cd arquivo-app
+git clone https://github.com/arthurdeftones/archivum.git
+cd archivum
 npm install
 ```
 
@@ -48,6 +50,7 @@ Pick one:
    ```
    cp .env.example .env
    ```
+   On Windows (PowerShell): `copy .env.example .env`
    ```
    TMDB_API_KEY=your_key_here
    ```
