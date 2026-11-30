@@ -15,13 +15,13 @@
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
-    "electron": "electron-rebuild -f -w better-sqlite3 && electron .",
-    "rebuild:electron": "electron-rebuild -f -w better-sqlite3",
+    "electron": "electron .",
+    "postinstall": "electron-builder install-app-deps",
     "rebuild:node": "npm rebuild better-sqlite3",
-    "dist": "electron-rebuild -f -w better-sqlite3 && electron-builder"
+    "dist": "electron-builder"
   },
   "dependencies": {
-    "better-sqlite3": "^13.2.0",
+    "better-sqlite3": "^12.0.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
@@ -31,7 +31,6 @@
     "pdf-parse": "^1.1.1"
   },
   "devDependencies": {
-    "@electron/rebuild": "^3.6.0",
     "electron": "^32.0.0",
     "electron-builder": "^25.0.0"
   },
@@ -45,8 +44,7 @@
       "extractText.js",
       "public/**/*",
       "node_modules/**/*",
-      "!node_modules/.cache",
-      "build/icon.png"
+      "!node_modules/.cache"
     ],
     "mac": {
       "target": "dmg"
