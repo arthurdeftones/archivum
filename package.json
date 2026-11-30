@@ -1,6 +1,6 @@
 {
   "name": "archivum",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Personal local library for movies and reviews (Node/Express + SQLite, Electron optional)",
   "repository": {
     "type": "git",
